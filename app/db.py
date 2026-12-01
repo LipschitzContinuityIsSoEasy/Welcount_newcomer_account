@@ -155,7 +155,14 @@ def record_transaction(
         ).fetchall()
 
         _, available_cents, _ = calculate_balances(rows)
-        if amount_cents < 0 and available_cents + amount_cents < 0:
+        effective_available_cents = available_cents
+        if tx_type == "card_settled":
+            for row in rows:
+                if row["reference"] == clean_ref and row["type"] == "card_pending":
+                    effective_available_cents -= row["amount_cents"]
+                    break
+
+        if amount_cents < 0 and effective_available_cents + amount_cents < 0:
             raise ValueError("insufficient available balance")
 
         try:
