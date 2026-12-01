@@ -76,3 +76,53 @@ def test_create_duplicate_and_insufficient_balance(tmp_path) -> None:
     assert acc["balance_cents"] == 5000
     assert acc["available_balance_cents"] == 5000
     assert len(acc["transactions"]) == 1
+
+
+def test_pending_to_settled_releases_hold_and_updates_balance(tmp_path) -> None:
+    """Verify pending hold lowers available balance, and settlement releases it."""
+    client = make_client(tmp_path, "settlement.db")
+
+    client.post(
+        "/transactions",
+        json={
+            "reference": "tx_fund",
+            "type": "transfer",
+            "amount_cents": 5000,
+            "label": "Initial funds",
+        },
+    )
+
+    pending_res = client.post(
+        "/transactions",
+        json={
+            "reference": "card_9",
+            "type": "card_pending",
+            "amount_cents": -2000,
+            "label": "Hotel hold",
+        },
+    )
+    assert pending_res.status_code == 201
+
+    after_pending = client.get("/account").json()
+    assert after_pending["balance_cents"] == 5000
+    assert after_pending["available_balance_cents"] == 3000
+
+    # Settled amount (-3500) is higher than pending hold (-2000),
+    # but total balance (5000) covers it once the hold is released.
+    settled_res = client.post(
+        "/transactions",
+        json={
+            "reference": "card_9",
+            "type": "card_settled",
+            "amount_cents": -3500,
+            "label": "Hotel settled",
+        },
+    )
+    assert settled_res.status_code == 201
+
+    after_settled = client.get("/account").json()
+    assert after_settled["balance_cents"] == 1500
+    assert after_settled["available_balance_cents"] == 1500
+    statuses = {tx["type"]: tx["status"] for tx in after_settled["transactions"]}
+    assert statuses["card_pending"] == "superseded"
+    assert statuses["card_settled"] == "settled"
