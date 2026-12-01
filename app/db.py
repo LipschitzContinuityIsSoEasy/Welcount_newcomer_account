@@ -1,9 +1,31 @@
 import sqlite3
 from pathlib import Path
-from typing import Any
+from dataclasses import dataclass, field
 
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "welcount.db"
+
+
+@dataclass
+class TransactionItem:
+    id: int
+    reference: str
+    type: str
+    amount: float
+    amount_cents: int
+    label: str
+    created_at: str
+    status: str
+
+
+@dataclass
+class AccountState:
+    currency: str
+    balance: float
+    available_balance: float
+    balance_cents: int
+    available_balance_cents: int
+    transactions: list[TransactionItem] = field(default_factory=list)
 
 
 def get_connection(db_path: Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
@@ -30,7 +52,7 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
         conn.commit()
 
 
-def calculate_balances(rows: list[sqlite3.Row]) -> tuple[int, int]:
+def calculate_balances(rows: list[sqlite3.Row]) -> tuple[int, int, set[str]]:
     settled_refs = {row["reference"] for row in rows if row["type"] == "card_settled"}
 
     balance_cents = 0
@@ -48,10 +70,10 @@ def calculate_balances(rows: list[sqlite3.Row]) -> tuple[int, int]:
             if ref not in settled_refs:
                 available_cents += amount
 
-    return balance_cents, available_cents
+    return balance_cents, available_cents, settled_refs
 
 
-def get_account_state(db_path: Path = DEFAULT_DB_PATH) -> dict[str, Any]:
+def get_account_state(db_path: Path = DEFAULT_DB_PATH) -> AccountState:
     init_db(db_path)
     with get_connection(db_path) as conn:
         rows = conn.execute(
@@ -62,32 +84,35 @@ def get_account_state(db_path: Path = DEFAULT_DB_PATH) -> dict[str, Any]:
             """
         ).fetchall()
 
-    settled_refs = {row["reference"] for row in rows if row["type"] == "card_settled"}
-    balance_cents, available_cents = calculate_balances(rows)
+    balance_cents, available_cents, settled_refs = calculate_balances(rows)
 
-    transactions = []
+    transactions: list[TransactionItem] = []
     for row in rows:
         tx_type = row["type"]
         ref = row["reference"]
-        is_pending_active = tx_type == "card_pending" and ref not in settled_refs
+        if tx_type == "card_pending":
+            status = "pending" if ref not in settled_refs else "superseded"
+        else:
+            status = "settled"
+
         transactions.append(
-            {
-                "id": row["id"],
-                "reference": ref,
-                "type": tx_type,
-                "amount": round(row["amount_cents"] / 100, 2),
-                "amount_cents": row["amount_cents"],
-                "label": row["label"] or "",
-                "created_at": row["created_at"],
-                "status": "pending" if is_pending_active else "settled",
-            }
+            TransactionItem(
+                id=row["id"],
+                reference=ref,
+                type=tx_type,
+                amount=round(row["amount_cents"] / 100, 2),
+                amount_cents=row["amount_cents"],
+                label=row["label"] or "",
+                created_at=row["created_at"],
+                status=status,
+            )
         )
 
-    return {
-        "currency": "EUR",
-        "balance": round(balance_cents / 100, 2),
-        "available_balance": round(available_cents / 100, 2),
-        "balance_cents": balance_cents,
-        "available_balance_cents": available_cents,
-        "transactions": transactions,
-    }
+    return AccountState(
+        currency="EUR",
+        balance=round(balance_cents / 100, 2),
+        available_balance=round(available_cents / 100, 2),
+        balance_cents=balance_cents,
+        available_balance_cents=available_cents,
+        transactions=transactions,
+    )
