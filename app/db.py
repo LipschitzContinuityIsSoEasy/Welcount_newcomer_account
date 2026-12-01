@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "welcount.db"
+VALID_TX_TYPES = ("transfer", "card_pending", "card_settled")
 
 
 @dataclass
@@ -116,3 +117,62 @@ def get_account_state(db_path: Path = DEFAULT_DB_PATH) -> AccountState:
         available_balance_cents=available_cents,
         transactions=transactions,
     )
+
+
+def record_transaction(
+    reference: str,
+    tx_type: str,
+    amount_cents: int,
+    label: str | None = None,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> TransactionItem:
+    clean_ref = reference.strip()
+    if not clean_ref:
+        raise ValueError("reference must not be empty")
+
+    if tx_type not in VALID_TX_TYPES:
+        raise ValueError(f"invalid transaction type: {tx_type}")
+
+    if not isinstance(amount_cents, int) or isinstance(amount_cents, bool) or amount_cents == 0:
+        raise ValueError("amount_cents must be a non-zero integer")
+
+    if tx_type == "transfer" and amount_cents < 0:
+        raise ValueError("transfer amount_cents must be positive")
+
+    if tx_type in ("card_pending", "card_settled") and amount_cents > 0:
+        raise ValueError("card transaction amount_cents must be negative")
+
+    clean_label = label.strip() if label else None
+
+    init_db(db_path)
+    with get_connection(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT id, reference, type, amount_cents, label, created_at
+            FROM transactions
+            ORDER BY id DESC
+            """
+        ).fetchall()
+
+        _, available_cents, _ = calculate_balances(rows)
+        if amount_cents < 0 and available_cents + amount_cents < 0:
+            raise ValueError("insufficient available balance")
+
+        try:
+            cursor = conn.execute(
+                """
+                INSERT INTO transactions (reference, type, amount_cents, label)
+                VALUES (?, ?, ?, ?)
+                """,
+                (clean_ref, tx_type, amount_cents, clean_label),
+            )
+            conn.commit()
+        except sqlite3.IntegrityError as exc:
+            raise ValueError(
+                f"duplicate transaction for reference={clean_ref!r} and type={tx_type!r}"
+            ) from exc
+
+        inserted_id = cursor.lastrowid
+
+    state = get_account_state(db_path)
+    return next(tx for tx in state.transactions if tx.id == inserted_id)
