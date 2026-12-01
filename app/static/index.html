@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcount — Newcomer Account</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 720px;
+      margin: 32px auto;
+      padding: 0 16px;
+      color: #1f2937;
+      background: #f9fafb;
+    }
+    .balances {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .label-muted {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .figure {
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .tx-list {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 8px;
+      border-bottom: 1px solid #f3f4f6;
+      gap: 12px;
+    }
+    .tx-item:last-child {
+      border-bottom: none;
+    }
+    .tx-item.pending {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+    }
+    .tx-item.pending .badge {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    form {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    input, select, button {
+      padding: 8px 10px;
+      font-size: 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+    }
+    button {
+      background: #111827;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .error {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 6px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcount Account</h1>
+
+  <!-- 1. Top: Two figures -->
+  <section class="balances">
+    <div class="card">
+      <div class="label-muted">Balance (EUR)</div>
+      <div class="figure" id="balance-display">0.00 EUR</div>
+    </div>
+    <div class="card">
+      <div class="label-muted">Available Balance (EUR)</div>
+      <div class="figure" id="available-display">0.00 EUR</div>
+    </div>
+  </section>
+
+  <!-- 2. Middle: Transactions list -->
+  <section class="tx-list">
+    <h2 style="margin-top: 0; font-size: 18px;">Transactions</h2>
+    <div id="tx-container">No transactions yet.</div>
+  </section>
+
+  <!-- 3. Bottom: Add transaction form -->
+  <section>
+    <h2 style="font-size: 18px;">Add Transaction</h2>
+    <div id="error-box" class="error"></div>
+    <form id="tx-form">
+      <div class="row">
+        <div>
+          <label class="label-muted" for="reference">Reference</label><br />
+          <input id="reference" name="reference" type="text" placeholder="e.g. tx_101" required style="width: 100%; box-sizing: border-box;" />
+        </div>
+        <div>
+          <label class="label-muted" for="type">Type</label><br />
+          <select id="type" name="type" style="width: 100%; box-sizing: border-box;">
+            <option value="transfer">transfer</option>
+            <option value="card_pending">card_pending</option>
+            <option value="card_settled">card_settled</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label class="label-muted" for="amount_cents">Amount (cents)</label><br />
+          <input id="amount_cents" name="amount_cents" type="number" placeholder="e.g. 5000 or -1500" required style="width: 100%; box-sizing: border-box;" />
+        </div>
+        <div>
+          <label class="label-muted" for="label">Label</label><br />
+          <input id="label" name="label" type="text" placeholder="e.g. Salary or Coffee" style="width: 100%; box-sizing: border-box;" />
+        </div>
+      </div>
+      <button type="submit">Submit Transaction</button>
+    </form>
+  </section>
+
+  <script>
+    const errorBox = document.getElementById("error-box");
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.style.display = "none";
+    }
+
+    function formatEur(cents) {
+      return `${(cents / 100).toFixed(2)} EUR`;
+    }
+
+    async function loadAccount() {
+      const res = await fetch("/account");
+      const data = await res.json();
+
+      document.getElementById("balance-display").textContent = formatEur(data.balance_cents);
+      document.getElementById("available-display").textContent = formatEur(data.available_balance_cents);
+
+      const container = document.getElementById("tx-container");
+      if (!data.transactions || data.transactions.length === 0) {
+        container.innerHTML = '<div class="label-muted">No transactions yet.</div>';
+        return;
+      }
+
+      container.innerHTML = data.transactions.map((tx) => {
+        const isPending = tx.status === "pending";
+        return `
+          <div class="tx-item ${isPending ? "pending" : ""}">
+            <div>
+              <strong>${tx.label || "(no label)"}</strong>
+              <div class="label-muted">${tx.reference} · ${tx.type} · ${tx.created_at}</div>
+            </div>
+            <div style="text-align: right;">
+              <div><strong>${(tx.amount_cents / 100).toFixed(2)} EUR</strong></div>
+              <span class="badge">${tx.status}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("tx-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const payload = {
+        reference: document.getElementById("reference").value.trim(),
+        type: document.getElementById("type").value,
+        amount_cents: Number(document.getElementById("amount_cents").value),
+        label: document.getElementById("label").value.trim() || null,
+      };
+
+      const res = await fetch("/transactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail = body.detail || `Request failed (${res.status})`;
+        showError(typeof detail === "string" ? detail : JSON.stringify(detail));
+        return;
+      }
+
+      e.target.reset();
+      await loadAccount();
+    });
+
+    loadAccount();
+  </script>
+</body>
+</html>

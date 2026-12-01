@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from app.db import (
@@ -13,6 +14,7 @@ from app.db import (
 )
 
 app = FastAPI(title="Welcount Newcomer Account")
+TEMPLATE_PATH = Path(__file__).resolve().parent / "static" / "index.html"
 
 
 class CreateTransactionRequest(BaseModel):
@@ -27,6 +29,11 @@ def get_db_path() -> Path:
     if env_path:
         return Path(env_path)
     return DEFAULT_DB_PATH
+
+
+@app.get("/", response_class=HTMLResponse)
+def read_index() -> HTMLResponse:
+    return HTMLResponse(content=TEMPLATE_PATH.read_text(encoding="utf-8"))
 
 
 @app.get("/account", response_model=AccountState)
