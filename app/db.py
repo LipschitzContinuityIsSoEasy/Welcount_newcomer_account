@@ -26,3 +26,24 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
             """
         )
         conn.commit()
+
+
+def calculate_balances(rows: list[sqlite3.Row]) -> tuple[int, int]:
+    settled_refs = {row["reference"] for row in rows if row["type"] == "card_settled"}
+
+    balance_cents = 0
+    available_cents = 0
+
+    for row in rows:
+        tx_type = row["type"]
+        amount = row["amount_cents"]
+        ref = row["reference"]
+
+        if tx_type in ("transfer", "card_settled"):
+            balance_cents += amount
+            available_cents += amount
+        elif tx_type == "card_pending":
+            if ref not in settled_refs:
+                available_cents += amount
+
+    return balance_cents, available_cents
