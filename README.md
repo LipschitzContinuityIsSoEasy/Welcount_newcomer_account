@@ -29,7 +29,13 @@ Open:
 
 ## Run Tests
 
-Run the test suite from the project root with your virtual environment activated:
+Run the test suite from the project root:
+
+```bash
+pytest -v
+```
+
+If you use a virtual environment and want to make sure tests run inside that environment's Python interpreter:
 
 ```bash
 python -m pytest -v
