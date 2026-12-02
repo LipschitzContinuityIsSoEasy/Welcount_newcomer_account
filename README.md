@@ -4,6 +4,13 @@ A small FastAPI and SQLite app for a newcomer EUR account. It tracks `balance` a
 
 ## Run Locally
 
+Optional: create and activate a virtual environment first:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
 Install dependencies:
 
 ```bash
@@ -22,8 +29,10 @@ Open:
 
 ## Run Tests
 
+Run the test suite from the project root with your virtual environment activated:
+
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
 ## Out of Scope
@@ -33,10 +42,13 @@ pytest -v
 - Canceling or expiring card holds
 - Heavy frontend frameworks or cloud deployment
 
-## Next Steps
+## What I Would Do Next
 
-- Run balance checks and inserts inside one SQLite write transaction for stricter concurrency safety.
+- Run balance checks and inserts inside a single SQLite write transaction so concurrent requests cannot read stale balances at the same time.
 - Add more edge-case tests for invalid amounts and transaction types.
+- Add multi-language support to help newcomers understand every detail.
+- Improve UI/UX design for clearer layout and mobile responsiveness.
+- Add accessibility controls for text zooming and voice assistance.
 
 ## AI Usage
 

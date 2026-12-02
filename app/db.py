@@ -176,7 +176,7 @@ def record_transaction(
             conn.commit()
         except sqlite3.IntegrityError as exc:
             raise ValueError(
-                f"duplicate transaction for reference={clean_ref!r} and type={tx_type!r}"
+                f"duplicate transaction for reference={clean_ref!r} and type={tx_type!r}. It was not counted again."
             ) from exc
 
         inserted_id = cursor.lastrowid

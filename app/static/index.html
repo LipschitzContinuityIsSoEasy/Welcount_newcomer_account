@@ -5,99 +5,182 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Welcount — Newcomer Account</title>
   <style>
+    :root {
+      --bg-hero: radial-gradient(130% 115% at 84% 4%, #1f4347 0%, #173034 44%, #0f2123 100%);
+      --bg-page: #f2f6f6;
+      --bg-card: #fbf8f1;
+      --bg-subtle: #eaf3f4;
+      --bg-pending: #fffbeb;
+      --border-light: #d7e4e6;
+      --accent-primary: #0e5a62;
+      --accent-hover: #1f4347;
+      --accent-yellow: #ffd84f;
+      --text-ink: #0f2123;
+      --text-muted: #4b6164;
+      --text-on-dark: #fbf8f1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: system-ui, -apple-system, sans-serif;
       max-width: 720px;
-      margin: 32px auto;
-      padding: 0 16px;
-      color: #1f2937;
-      background: #f9fafb;
+      margin: 28px auto;
+      padding: 0 16px 40px;
+      color: var(--text-ink);
+      background:
+        var(--bg-hero) no-repeat top center / 100% 210px,
+        var(--bg-page);
     }
+
+    h1 {
+      color: var(--text-on-dark);
+      margin: 0 0 20px;
+      padding-top: 6px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 18px;
+      color: var(--text-ink);
+    }
+
     .balances {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
       margin-bottom: 24px;
     }
+
     .card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
       padding: 16px;
+      box-shadow: 0 6px 20px rgba(15, 33, 35, 0.06);
     }
+
     .label-muted {
       font-size: 13px;
-      color: #6b7280;
+      color: var(--text-muted);
       margin-bottom: 6px;
     }
+
     .figure {
       font-size: 28px;
       font-weight: 700;
+      color: var(--accent-primary);
     }
+
     .tx-list {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
       padding: 16px;
       margin-bottom: 24px;
+      box-shadow: 0 6px 20px rgba(15, 33, 35, 0.05);
     }
+
     .tx-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 8px;
-      border-bottom: 1px solid #f3f4f6;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--bg-subtle);
+      border-radius: 6px;
       gap: 12px;
     }
+
     .tx-item:last-child {
       border-bottom: none;
     }
+
     .tx-item.pending {
-      background: #fffbeb;
-      border-left: 4px solid #f59e0b;
+      background: var(--bg-pending);
+      border-left: 4px solid var(--accent-yellow);
     }
+
     .badge {
       font-size: 12px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #e5e7eb;
+      background: var(--bg-subtle);
+      color: var(--text-ink);
+      border: 1px solid var(--border-light);
     }
+
     .tx-item.pending .badge {
-      background: #fef3c7;
-      color: #92400e;
+      background: rgba(255, 216, 79, 0.28);
+      color: #6b5200;
+      border-color: #e6be2e;
     }
+
     form {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
       padding: 16px;
       display: grid;
       gap: 12px;
+      box-shadow: 0 6px 20px rgba(15, 33, 35, 0.05);
     }
+
     .row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
+
     input, select, button {
-      padding: 8px 10px;
+      padding: 9px 11px;
       font-size: 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      font-family: inherit;
     }
+
+    input, select {
+      background: var(--bg-subtle);
+      color: var(--text-ink);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background: #ffffff;
+    }
+
     button {
-      background: #111827;
-      color: #ffffff;
+      background: var(--accent-primary);
+      color: var(--text-on-dark);
+      border: none;
       cursor: pointer;
       font-weight: 600;
+      transition: background 0.15s ease;
     }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
     .error {
-      color: #b91c1c;
+      color: #8f1d1d;
       background: #fef2f2;
       border: 1px solid #fecaca;
       padding: 10px 12px;
-      border-radius: 6px;
+      border-radius: 7px;
+      margin-bottom: 10px;
       display: none;
+    }
+
+    @media (max-width: 560px) {
+      .balances, .row {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -118,23 +201,23 @@
 
   <!-- 2. Middle: Transactions list -->
   <section class="tx-list">
-    <h2 style="margin-top: 0; font-size: 18px;">Transactions</h2>
+    <h2>Transactions</h2>
     <div id="tx-container">No transactions yet.</div>
   </section>
 
   <!-- 3. Bottom: Add transaction form -->
   <section>
-    <h2 style="font-size: 18px;">Add Transaction</h2>
+    <h2>Add Transaction</h2>
     <div id="error-box" class="error"></div>
     <form id="tx-form">
       <div class="row">
         <div>
           <label class="label-muted" for="reference">Reference</label><br />
-          <input id="reference" name="reference" type="text" placeholder="e.g. tx_101" required style="width: 100%; box-sizing: border-box;" />
+          <input id="reference" name="reference" type="text" placeholder="e.g. tx_101" required style="width: 100%;" />
         </div>
         <div>
           <label class="label-muted" for="type">Type</label><br />
-          <select id="type" name="type" style="width: 100%; box-sizing: border-box;">
+          <select id="type" name="type" style="width: 100%;">
             <option value="transfer">transfer</option>
             <option value="card_pending">card_pending</option>
             <option value="card_settled">card_settled</option>
@@ -144,11 +227,11 @@
       <div class="row">
         <div>
           <label class="label-muted" for="amount_cents">Amount (cents)</label><br />
-          <input id="amount_cents" name="amount_cents" type="number" placeholder="e.g. 5000 or -1500" required style="width: 100%; box-sizing: border-box;" />
+          <input id="amount_cents" name="amount_cents" type="number" placeholder="e.g. 5000 or -1500" required style="width: 100%;" />
         </div>
         <div>
           <label class="label-muted" for="label">Label</label><br />
-          <input id="label" name="label" type="text" placeholder="e.g. Salary or Coffee" style="width: 100%; box-sizing: border-box;" />
+          <input id="label" name="label" type="text" placeholder="e.g. Salary or Coffee" style="width: 100%;" />
         </div>
       </div>
       <button type="submit">Submit Transaction</button>
