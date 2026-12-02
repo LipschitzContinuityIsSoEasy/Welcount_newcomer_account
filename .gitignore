@@ -83,3 +83,11 @@ outputs/
 *.gif
 *.xpm
 *.csv.bak
+
+# Local database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
