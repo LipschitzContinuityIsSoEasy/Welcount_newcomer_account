@@ -6,18 +6,58 @@
   <title>Welcount — Newcomer Account</title>
   <style>
     :root {
-      --bg-hero: radial-gradient(130% 115% at 84% 4%, #1f4347 0%, #173034 44%, #0f2123 100%);
+      --bg-page: #0d0d12;
+      --bg-surface: #04171b;
+      --bg-elevated: #062f34;
+      --bg-pending: #073439;
+      --border-subtle: #0f3a3e;
+      --border-accent: #3e7377;
+      --accent-primary: #0e5a62;
+      --accent-hover: #3e7377;
+      --accent-yellow: #ffd84f;
+      --text-primary: #f3ecdc;
+      --text-secondary: #d8d2c5;
+      --text-muted: #bfb9ac;
+      --card-shadow: none;
+      --error-bg: #061b16;
+      --error-text: #ffd84f;
+      --error-border: #3e7377;
+      --pending-badge-bg: rgba(255, 216, 79, 0.14);
+      --pending-badge-text: #ffd84f;
+      --pending-badge-border: rgba(255, 216, 79, 0.45);
+    }
+
+    body.theme-gradient {
       --bg-page: #f2f6f6;
-      --bg-card: #fbf8f1;
-      --bg-subtle: #eaf3f4;
+      --bg-surface: #fbf8f1;
+      --bg-elevated: #eaf3f4;
       --bg-pending: #fffbeb;
-      --border-light: #d7e4e6;
+      --border-subtle: #d7e4e6;
+      --border-accent: #8fb4b8;
       --accent-primary: #0e5a62;
       --accent-hover: #1f4347;
       --accent-yellow: #ffd84f;
-      --text-ink: #0f2123;
-      --text-muted: #4b6164;
-      --text-on-dark: #fbf8f1;
+      --text-primary: #0f2123;
+      --text-secondary: #4b6164;
+      --text-muted: #5d7376;
+      --card-shadow: 0 6px 20px rgba(15, 33, 35, 0.06);
+      --error-bg: #fef2f2;
+      --error-text: #8f1d1d;
+      --error-border: #fecaca;
+      --pending-badge-bg: rgba(255, 216, 79, 0.28);
+      --pending-badge-text: #6b5200;
+      --pending-badge-border: #e6be2e;
+      background:
+        linear-gradient(
+          180deg,
+          #0f2123 0%,
+          rgba(23, 48, 52, 0.96) 55px,
+          rgba(23, 48, 52, 0.78) 105px,
+          rgba(14, 90, 98, 0.42) 155px,
+          rgba(14, 90, 98, 0.14) 205px,
+          rgba(242, 246, 246, 0) 265px
+        ),
+        var(--bg-page);
     }
 
     * {
@@ -27,26 +67,58 @@
     body {
       font-family: system-ui, -apple-system, sans-serif;
       max-width: 720px;
-      margin: 28px auto;
-      padding: 0 16px 40px;
-      color: var(--text-ink);
-      background:
-        var(--bg-hero) no-repeat top center / 100% 210px,
-        var(--bg-page);
+      margin: 32px auto;
+      padding: 0 16px 36px;
+      color: var(--text-primary);
+      background: var(--bg-page);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    h1, h2, strong {
+      color: var(--text-primary);
     }
 
     h1 {
-      color: var(--text-on-dark);
-      margin: 0 0 20px;
-      padding-top: 6px;
+      margin: 0;
       font-size: 28px;
       letter-spacing: -0.02em;
     }
 
-    h2 {
-      margin-top: 0;
-      font-size: 18px;
-      color: var(--text-ink);
+    body.theme-gradient h1 {
+      color: #fbf8f1;
+    }
+
+    .theme-toggle {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-accent);
+      white-space: nowrap;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    body.theme-gradient .theme-toggle {
+      background: rgba(251, 248, 241, 0.14);
+      color: #fbf8f1;
+      border-color: rgba(251, 248, 241, 0.35);
+    }
+
+    body.theme-gradient .theme-toggle:hover {
+      background: rgba(251, 248, 241, 0.24);
     }
 
     .balances {
@@ -57,41 +129,45 @@
     }
 
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
       padding: 16px;
-      box-shadow: 0 6px 20px rgba(15, 33, 35, 0.06);
+      box-shadow: var(--card-shadow);
     }
 
     .label-muted {
       font-size: 13px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
+      opacity: 0.85;
       margin-bottom: 6px;
     }
 
     .figure {
       font-size: 28px;
       font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    body.theme-gradient .figure {
       color: var(--accent-primary);
     }
 
     .tx-list {
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
       padding: 16px;
       margin-bottom: 24px;
-      box-shadow: 0 6px 20px rgba(15, 33, 35, 0.05);
+      box-shadow: var(--card-shadow);
     }
 
     .tx-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--bg-subtle);
-      border-radius: 6px;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-subtle);
       gap: 12px;
     }
 
@@ -104,29 +180,33 @@
       border-left: 4px solid var(--accent-yellow);
     }
 
+    .tx-meta {
+      text-align: right;
+    }
+
     .badge {
       font-size: 12px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: var(--bg-subtle);
-      color: var(--text-ink);
-      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
     }
 
     .tx-item.pending .badge {
-      background: rgba(255, 216, 79, 0.28);
-      color: #6b5200;
-      border-color: #e6be2e;
+      background: var(--pending-badge-bg);
+      color: var(--pending-badge-text);
+      border-color: var(--pending-badge-border);
     }
 
     form {
-      background: var(--bg-card);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
       padding: 16px;
       display: grid;
       gap: 12px;
-      box-shadow: 0 6px 20px rgba(15, 33, 35, 0.05);
+      box-shadow: var(--card-shadow);
     }
 
     .row {
@@ -135,57 +215,99 @@
       gap: 12px;
     }
 
+    .field-label {
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
     input, select, button {
-      padding: 9px 11px;
+      width: 100%;
+      padding: 8px 10px;
       font-size: 14px;
-      border: 1px solid var(--border-light);
-      border-radius: 7px;
+      border: 1px solid var(--border-accent);
+      border-radius: 6px;
       font-family: inherit;
     }
 
     input, select {
-      background: var(--bg-subtle);
-      color: var(--text-ink);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
     }
 
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent-primary);
-      background: #ffffff;
+    input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.65;
     }
 
-    button {
+    button[type="submit"] {
       background: var(--accent-primary);
-      color: var(--text-on-dark);
-      border: none;
+      color: #fbf8f1;
+      border-color: var(--border-accent);
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.15s ease;
     }
 
-    button:hover {
+    button[type="submit"]:hover {
       background: var(--accent-hover);
     }
 
     .error {
-      color: #8f1d1d;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
+      color: var(--error-text);
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
       padding: 10px 12px;
-      border-radius: 7px;
+      border-radius: 6px;
       margin-bottom: 10px;
       display: none;
     }
 
-    @media (max-width: 560px) {
-      .balances, .row {
+    @media (max-width: 600px) {
+      body {
+        margin: 20px auto;
+        padding: 0 12px 28px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .balances,
+      .row {
         grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .card,
+      .tx-list,
+      form {
+        padding: 14px;
+      }
+
+      .figure {
+        font-size: 24px;
+      }
+
+      .tx-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 10px;
+      }
+
+      .tx-meta {
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
     }
   </style>
 </head>
 <body>
-  <h1>Welcount Account</h1>
+  <div class="page-header">
+    <h1>Welcount Account</h1>
+    <button type="button" class="theme-toggle" id="theme-toggle">Switch to Gradient</button>
+  </div>
 
   <!-- 1. Top: Two figures -->
   <section class="balances">
@@ -201,23 +323,23 @@
 
   <!-- 2. Middle: Transactions list -->
   <section class="tx-list">
-    <h2>Transactions</h2>
+    <h2 style="margin-top: 0; font-size: 18px;">Transactions</h2>
     <div id="tx-container">No transactions yet.</div>
   </section>
 
   <!-- 3. Bottom: Add transaction form -->
   <section>
-    <h2>Add Transaction</h2>
+    <h2 style="font-size: 18px;">Add Transaction</h2>
     <div id="error-box" class="error"></div>
     <form id="tx-form">
       <div class="row">
         <div>
-          <label class="label-muted" for="reference">Reference</label><br />
-          <input id="reference" name="reference" type="text" placeholder="e.g. tx_101" required style="width: 100%;" />
+          <label class="label-muted field-label" for="reference">Reference</label>
+          <input id="reference" name="reference" type="text" placeholder="e.g. tx_101" required />
         </div>
         <div>
-          <label class="label-muted" for="type">Type</label><br />
-          <select id="type" name="type" style="width: 100%;">
+          <label class="label-muted field-label" for="type">Type</label>
+          <select id="type" name="type">
             <option value="transfer">transfer</option>
             <option value="card_pending">card_pending</option>
             <option value="card_settled">card_settled</option>
@@ -226,12 +348,12 @@
       </div>
       <div class="row">
         <div>
-          <label class="label-muted" for="amount_cents">Amount (cents)</label><br />
-          <input id="amount_cents" name="amount_cents" type="number" placeholder="e.g. 5000 or -1500" required style="width: 100%;" />
+          <label class="label-muted field-label" for="amount_cents">Amount (cents)</label>
+          <input id="amount_cents" name="amount_cents" type="number" placeholder="e.g. 5000 or -1500" required />
         </div>
         <div>
-          <label class="label-muted" for="label">Label</label><br />
-          <input id="label" name="label" type="text" placeholder="e.g. Salary or Coffee" style="width: 100%;" />
+          <label class="label-muted field-label" for="label">Label</label>
+          <input id="label" name="label" type="text" placeholder="e.g. Salary or Coffee" />
         </div>
       </div>
       <button type="submit">Submit Transaction</button>
@@ -239,6 +361,29 @@
   </section>
 
   <script>
+    const THEME_KEY = "welcount_theme";
+    const themeToggle = document.getElementById("theme-toggle");
+
+    function applyTheme(theme) {
+      const isGradient = theme === "gradient";
+      document.body.classList.toggle("theme-gradient", isGradient);
+      themeToggle.textContent = isGradient ? "Switch to Dark Cream" : "Switch to Gradient";
+      try {
+        localStorage.setItem(THEME_KEY, isGradient ? "gradient" : "dark");
+      } catch (_) {}
+    }
+
+    let savedTheme = "dark";
+    try {
+      savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    } catch (_) {}
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = document.body.classList.contains("theme-gradient") ? "dark" : "gradient";
+      applyTheme(nextTheme);
+    });
+
     const errorBox = document.getElementById("error-box");
 
     function showError(msg) {
@@ -276,7 +421,7 @@
               <strong>${tx.label || "(no label)"}</strong>
               <div class="label-muted">${tx.reference} · ${tx.type} · ${tx.created_at}</div>
             </div>
-            <div style="text-align: right;">
+            <div class="tx-meta">
               <div><strong>${(tx.amount_cents / 100).toFixed(2)} EUR</strong></div>
               <span class="badge">${tx.status}</span>
             </div>

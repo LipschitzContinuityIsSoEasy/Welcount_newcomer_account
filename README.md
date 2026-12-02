@@ -47,7 +47,7 @@ python -m pytest -v
 - Run balance checks and inserts inside a single SQLite write transaction so concurrent requests cannot read stale balances at the same time.
 - Add more edge-case tests for invalid amounts and transaction types.
 - Add multi-language support to help newcomers understand every detail.
-- Improve UI/UX design for clearer layout and mobile responsiveness.
+- Improve UI/UX design for clearer layout.
 - Add accessibility controls for text zooming and voice assistance.
 
 ## AI Usage
